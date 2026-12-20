@@ -1,0 +1,27 @@
+name: Extrair arquivos
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair ZIP para a raiz
+        run: |
+          set -e
+          rm -rf /tmp/extraido
+          mkdir -p /tmp/extraido
+          unzip -o pdf-prompts-live.zip -d /tmp/extraido
+          for arquivo in index.html README.md biblioteca-30k-prompts.pdf; do
+            origem=$(find /tmp/extraido -type f -name "$arquivo" | head -n 1)
+            test -n "$origem"
+            cp "$origem" "./$arquivo"
+          done
+          rm pdf-prompts-live.zip
+          rm .github/workflows/extrair.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publicar index.html, README.md e biblioteca-30k-prompts.pdf"
+          git push
